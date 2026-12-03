@@ -72,3 +72,10 @@ export MAIN_REPO="$HOME/code"
 ## Cursor (Mac)
 
 Cursor's `keybindings.json` lives in the per-user app config dir (`~/Library/Application Support/Cursor/User/keybindings.json` on macOS) and isn't tracked here — the relevant binding to redo on a fresh Mac is the kitty-protocol Shift+Enter override so multi-line edits work in Claude Code's input. The `~/.cursor/{skills,agents,commands}` content *is* tracked via `setup.sh` symlinks, and `~/.cursor/rules/` is generated from `ai/CLAUDE.md` and `ai/rules/` (files named `claude-*.md` are skipped).
+
+## Windows terminals
+
+Tabby and Windows Terminal send a plain `\r` for Shift+Enter, so neither tmux nor Claude Code can tell it from Enter. Bind it to send ESC CR (Alt+Enter), which tmux passes through and Claude Code reads as a newline. The binding applies in every pane: in zsh, Shift+Enter then adds a line to the command instead of running it.
+
+- Tabby: Settings → Hotkeys → "Insert new line" (`insert-new-line`, which sends `\x1b\r`; default Alt+Shift+Enter) → add `Shift-Enter`, optionally `Ctrl-Enter`. The setting is stored in `%APPDATA%\tabby\config.yaml` under `hotkeys:`.
+- Windows Terminal: Ctrl+Enter already sends LF (Ctrl+J), which works. For Shift+Enter, add to `settings.json` an action `{ "command": { "action": "sendInput", "input": "\u001b\r" }, "id": "User.shiftEnterNewline" }` and a keybinding `{ "id": "User.shiftEnterNewline", "keys": "shift+enter" }`.
